@@ -43,4 +43,6 @@ npm ci
 npm run check
 ```
 
+Deploys run from GitHub Actions when started by hand; see [DEPLOY.md](docs/DEPLOY.md).
+
 Read [AGENTS.md](AGENTS.md) before making changes. Never commit tokens or private Discord data.

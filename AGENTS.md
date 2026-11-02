@@ -3,6 +3,7 @@
 - For another server, follow docs/SETUP.md and use wrangler.example.jsonc with an ignored local config. Existing deployment IDs and npm deployment defaults belong to The Cathedral; do not reuse them.
 
 - Complete changes end to end, including appropriate checks and deployment when requested.
+- Deploy The Cathedral through GitHub Actions with `gh workflow run deploy.yml`; see docs/DEPLOY.md. Pushing never deploys, and no local Cloudflare login or secrets are needed.
 - Commit and push completed milestones to GitHub without waiting for reminders.
 - Never commit credentials, local environment files, or private Discord data.
 - The Cathedral setup/deployment and scoped API reads/posts are authorized. Never use computer/browser UI automation inside that server.

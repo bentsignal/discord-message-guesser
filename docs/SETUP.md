@@ -63,4 +63,5 @@ Set the bot’s name/avatar in Discord. To customize the remaining Cathedral lab
 - Use `--config wrangler.local.jsonc` for every Wrangler operation on the new installation.
 - Do not delete channel messages. The only deletion supported by the game is dismissing its own verified private picker after a loss.
 - Keep `npm run check` passing. CI runs checks and a dry-run build; it does not deploy.
+- `.github/workflows/deploy.yml` deploys the committed `wrangler.jsonc` and names The Cathedral's databases. Do not run it for a new installation using `wrangler.local.jsonc`.
 - `/health` checks availability. `/guesser-admin status` shows search readiness and maintenance status. The bot can appear offline because it uses HTTP interactions rather than a Gateway connection.
