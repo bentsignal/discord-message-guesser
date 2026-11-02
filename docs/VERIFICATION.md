@@ -120,3 +120,9 @@ The midnight transition is covered by date-boundary/DST tests and the same revea
 
 - New rounds allow five guesses. Migration 0007 rebuilt `attempts` to raise its CHECK limit to five, keeping all existing attempts (203 live). Earlier rounds keep their saved three-guess limit. Applied to live and test databases, deployed, and re-registered the command description.
 - At the user's request, replaced today's three-guess daily puzzle. The user deleted its posts in games, and a read-only API check confirmed none remained. Its rows (round, 3 results, 9 attempts) were backed up to an ignored local file and then removed from the live database only. Scheduled maintenance posted a new five-guess puzzle for today. No other rounds, scores, or Discord messages were changed.
+
+## November 1: GitHub Actions deployment
+
+- Added a manually triggered Deploy workflow; pushes still only run CI. A read-only run confirmed the Cloudflare token, that the live code matched `main`, and that no migrations were pending on either database.
+- Reset the Discord bot token and stored it and the Cloudflare token as GitHub secrets. A deploy run (41382434464) published version `d9b44362-9e51-4356-b8b1-eb55f853b931`, uploaded the new token to the Worker, and registered commands, which Discord accepted using that token. No messages or data were deleted.
+- The Worker's own use of the new token awaits the next real bot post or interaction.
