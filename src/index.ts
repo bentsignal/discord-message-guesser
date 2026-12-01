@@ -16,7 +16,7 @@ async function showSelector(env: Env, i: Interaction, roundId: string,page=0,not
   const round = await env.DB.prepare('SELECT * FROM rounds WHERE id=?').bind(roundId).first<Round>();
   if (!round || round.status !== 'open' || round.day !== gameDay(new Date(),env.TIME_ZONE)) return reply('This round is closed.');
   const existing = await env.DB.prepare('SELECT * FROM guesses WHERE round_id=? AND user_id=?').bind(roundId,i.member!.user.id).first<Guess>();
-  if (existing) return existing.correct?winnerReply(env,round):reply('Your result is in. The answer is revealed at midnight Eastern.');
+  if (existing) return finishedReply(env,round,existing);
   const attempts=await env.DB.prepare('SELECT guessed_id FROM attempts WHERE round_id=? AND user_id=? ORDER BY attempt').bind(roundId,i.member!.user.id).all<{guessed_id:string}>();
   const used=attempts.results.length,limit=round.guess_limit||1;
   const allMembers=await roster(env);
@@ -34,10 +34,14 @@ async function submitGuess(env: Env, i: Interaction, roundId: string,expected=0)
   const saved = await env.DB.prepare(INSERT_ATTEMPT)
     .bind(userId,guessed,expected,guessed,i.id,roundId,gameDay(new Date(),env.TIME_ZONE),expected,userId,expected,userId).first<{attempt:number;correct:number}>();
   const finished=await env.DB.prepare('SELECT * FROM guesses WHERE round_id=? AND user_id=?').bind(roundId,userId).first<Guess>();
-  if(finished)return finished.correct&&round?winnerReply(env,round):null;
+  if(finished)return round?finishedReply(env,round,finished):null;
   return showSelector(env,i,roundId,0,saved?'Not quite.':'That selection was already handled.');
 }
-function winnerReply(env:Env,round:Round){return reply(`[View the original message in #everything](${originalMessageUrl(round,env.GUILD_ID,env.SOURCE_CHANNEL_ID)})`);}
+// Shown only in the player's private response once they have finished, win or lose.
+function finishedReply(env:Env,round:Round,guess:Guess){
+  const link=`[View the original message in #everything](${originalMessageUrl(round,env.GUILD_ID,env.SOURCE_CHANNEL_ID)})`;
+  return reply(guess.correct?link:`Out of guesses. It was <@${round.author_id}>.\n\n${link}`);
+}
 function isAdmin(i: Interaction) {
   const permissions = BigInt(i.member?.permissions || '0');
   return (permissions & 8n)!==0n || (permissions & 32n)!==0n;
@@ -45,7 +49,7 @@ function isAdmin(i: Interaction) {
 async function command(env: Env, i: Interaction) {
   const sub = i.data?.options?.[0]?.name || 'play';
   if (sub==='play') return showSelector(env,i,gameDay(new Date(),env.TIME_ZONE));
-  if (sub==='help') return reply('**How to play**\nYou’re looking at three messages from #everything, in the order they were sent. **Guess who sent the middle message**, shown in bold under **👤 ???**. The messages above and below it are clues to the conversation. If they also say ???, they were sent by the same person you’re guessing.\n\nClick **Guess** and choose a name. You get **five tries**; choosing a name submits it. 🟥 means a wrong guess, 🟩 means correct, and ⬜ means an unused try.\n\nGet it right and you’ll receive a private link to the original message. Everyone gets the answer and link at midnight Eastern, when the next round starts.\n\n`/guesser stats` — your scores\n`/guesser leaderboard` — top scores');
+  if (sub==='help') return reply('**How to play**\nYou’re looking at three messages from #everything, in the order they were sent. **Guess who sent the middle message**, shown in bold under **👤 ???**. The messages above and below it are clues to the conversation. If they also say ???, they were sent by the same person you’re guessing.\n\nClick **Guess** and choose a name. You get **five tries**; choosing a name submits it. 🟥 means a wrong guess, 🟩 means correct, and ⬜ means an unused try.\n\nWhen you finish, you’ll privately see the original message — and who sent it if you missed. Everyone else gets the answer and link at midnight Eastern, when the next round starts.\n\n`/guesser stats` — your scores\n`/guesser leaderboard` — top scores');
   if (sub==='stats') {
     const stats = await env.DB.prepare(`SELECT COUNT(*) AS played, COALESCE(SUM(g.correct),0) AS wins FROM guesses g
       JOIN rounds r ON r.id=g.round_id WHERE g.user_id=? AND r.practice=0`).bind(i.member!.user.id).first<{played:number;wins:number}>();

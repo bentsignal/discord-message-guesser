@@ -126,3 +126,7 @@ The midnight transition is covered by date-boundary/DST tests and the same revea
 - Added a manually triggered Deploy workflow; pushes still only run CI. A read-only run confirmed the Cloudflare token, that the live code matched `main`, and that no migrations were pending on either database.
 - Reset the Discord bot token and stored it and the Cloudflare token as GitHub secrets. A deploy run (41382434464) published version `d9b44362-9e51-4356-b8b1-eb55f853b931`, uploaded the new token to the Worker, and registered commands, which Discord accepted using that token. No messages or data were deleted.
 - The Worker's own use of the new token awaits the next real bot post or interaction.
+
+## December 1: reveal the answer privately after a loss
+
+- Players who use all their guesses without a correct one now get a private reply naming the author (mention suppressed) with the original-message link, instead of the picker being dismissed. Reopening Guess shows the same. Public results, recaps and the midnight reveal are unchanged. Typecheck and all 61 tests passed.

@@ -8,7 +8,7 @@ A daily Discord game: guess who sent an old message from your server.
 - Click **Guess** and select a name. You get five tries.
 - `???` hides the author, including on nearby messages they sent.
 - 🟥 is a miss, 🟩 is correct, and ⬜ is an unused try. Results are public; guessed names stay private.
-- A correct guess gives you a private link to the original message. At the daily reset, everyone gets the answer, link, and results recap.
+- When you finish, you privately get a link to the original message; if you used all five tries without getting it, you’re also told who sent it. At the daily reset, everyone gets the answer, link, and results recap.
 - Stats and the leaderboard count daily games. Practice rounds don’t count.
 
 Messages come from current human members with more than 100 messages in the source channel. Bots, command-like messages, and configured excluded accounts are skipped. The correct author is included in the choices.

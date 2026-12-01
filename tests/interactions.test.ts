@@ -54,7 +54,7 @@ describe('non-destructive guess completion',()=>{
       if(init?.method==='DELETE')return new Response(null,{status:204});
       return Response.json({user:{id:'123456789012345678',bot:false},flags:64,author:{id:'app'}});
     });
-    const first=vi.fn().mockResolvedValue({correct,source_id:'source'});
+    const first=vi.fn().mockResolvedValue({correct,source_id:'source',author_id:'987654321098765432'});
     const s=await signing();
     const env={DISCORD_PUBLIC_KEY:s.publicKey,DISCORD_APPLICATION_ID:'app',GUILD_ID:'guild',TIME_ZONE:'America/New_York',DB:{prepare:()=>({bind:()=>({first})})}} as unknown as Env;
     let pending:Promise<unknown>|undefined;
@@ -64,9 +64,12 @@ describe('non-destructive guess completion',()=>{
     expect(await response.json()).toEqual({type:6});
     await pending;
     expect(first).toHaveBeenCalledTimes(3);
-    expect(requests).toContainEqual({url:'https://discord.com/api/v10/webhooks/app/test-token/messages/@original',method:correct?'PATCH':'DELETE'});
-    expect(requests.filter(r=>r.method==='DELETE')).toHaveLength(correct?0:1);
-    expect(privateBodies.some(body=>body.includes('View the original message'))).toBe(!!correct);
+    expect(requests).toContainEqual({url:'https://discord.com/api/v10/webhooks/app/test-token/messages/@original',method:'PATCH'});
+    expect(requests.filter(r=>r.method==='DELETE')).toHaveLength(0);
+    expect(privateBodies.some(body=>body.includes('View the original message'))).toBe(true);
+    // A player who runs out of guesses is told the answer privately right away.
+    expect(privateBodies.some(body=>body.includes('It was <@987654321098765432>'))).toBe(!correct);
+    expect(privateBodies.every(body=>JSON.parse(body).allowed_mentions.parse.length===0)).toBe(true);
     expect(storage.publishResults).toHaveBeenCalledOnce();
   });
 });
