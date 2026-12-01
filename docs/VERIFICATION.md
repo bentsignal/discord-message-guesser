@@ -129,4 +129,4 @@ The midnight transition is covered by date-boundary/DST tests and the same revea
 
 ## December 1: reveal the answer privately after a loss
 
-- Players who use all their guesses without a correct one now get a private reply naming the author (mention suppressed) with the original-message link, instead of the picker being dismissed. Reopening Guess shows the same. Public results, recaps and the midnight reveal are unchanged. Typecheck and all 61 tests passed.
+- Players who use all their guesses without a correct one now get a private reply naming the author (mention suppressed) with the original-message link, instead of the picker being dismissed. Reopening Guess shows the same. Public results, recaps and the midnight reveal are unchanged. Typecheck and all 61 tests passed. Deploy run 46639118334 published version `d3e92448-13ce-47bb-88ea-000fb1396ac4`; no data or messages were changed.
